@@ -56,8 +56,10 @@ public class MapperMethod {
 
   public Object execute(SqlSession sqlSession, Object[] args) {
     Object result;
+    // 根据SQL语句的类型调用SqlSession对应的方法
     switch (command.getType()) {
       case INSERT: {
+        // 通过 ParamNameResolver 处理args[] 数组 将用户传入的实参和指定参数名称关联起来
         Object param = method.convertArgsToSqlCommandParam(args);
         result = rowCountResult(sqlSession.insert(command.getName(), param));
         break;
@@ -74,6 +76,7 @@ public class MapperMethod {
       }
       case SELECT:
         if (method.returnsVoid() && method.hasResultHandler()) {
+          // 返回值为空 且 ResultSet通过 ResultHandler处理的方法
           executeWithResultHandler(sqlSession, args);
           result = null;
         } else if (method.returnsMany()) {
@@ -83,7 +86,9 @@ public class MapperMethod {
         } else if (method.returnsCursor()) {
           result = executeForCursor(sqlSession, args);
         } else {
+          // 返回值为 单一对象的方法
           Object param = method.convertArgsToSqlCommandParam(args);
+          // 普通 select 语句的执行入口 >>
           result = sqlSession.selectOne(command.getName(), param);
           if (method.returnsOptional()
               && (result == null || !method.getReturnType().equals(result.getClass()))) {

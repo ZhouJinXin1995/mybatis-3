@@ -607,11 +607,14 @@ public class Configuration {
     } else if (ExecutorType.REUSE == executorType) {
       executor = new ReuseExecutor(this, transaction);
     } else {
+      // 默认 SimpleExecutor
       executor = new SimpleExecutor(this, transaction);
     }
+    // 二级缓存开关，settings 中的 cacheEnabled 默认是 true
     if (cacheEnabled) {
       executor = new CachingExecutor(executor);
     }
+    // 植入插件的逻辑，至此，四大对象已经全部拦截完毕
     executor = (Executor) interceptorChain.pluginAll(executor);
     return executor;
   }
@@ -776,6 +779,7 @@ public class Configuration {
   }
 
   public <T> T getMapper(Class<T> type, SqlSession sqlSession) {
+    // mapperRegistry中注册的有Mapper的相关信息 在解析映射文件时 调用过addMapper方法
     return mapperRegistry.getMapper(type, sqlSession);
   }
 

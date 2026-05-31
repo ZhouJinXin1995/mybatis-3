@@ -78,7 +78,9 @@ public class CachingExecutor implements Executor {
 
   @Override
   public <E> List<E> query(MappedStatement ms, Object parameterObject, RowBounds rowBounds, ResultHandler resultHandler) throws SQLException {
+    // 获取SQL
     BoundSql boundSql = ms.getBoundSql(parameterObject);
+    // 创建CacheKey：什么样的SQL是同一条SQL？ >>
     CacheKey key = createCacheKey(ms, parameterObject, rowBounds, boundSql);
     return query(ms, parameterObject, rowBounds, resultHandler, key, boundSql);
   }
@@ -93,6 +95,8 @@ public class CachingExecutor implements Executor {
   public <E> List<E> query(MappedStatement ms, Object parameterObject, RowBounds rowBounds, ResultHandler resultHandler, CacheKey key, BoundSql boundSql)
       throws SQLException {
     Cache cache = ms.getCache();
+    // cache 对象是在哪里创建的？  XMLMapperBuilder类 xmlconfigurationElement()
+    // 由 <cache> 标签决定
     if (cache != null) {
       flushCacheIfRequired(ms);
       if (ms.isUseCache() && resultHandler == null) {
@@ -106,6 +110,7 @@ public class CachingExecutor implements Executor {
         return list;
       }
     }
+    // 走到 SimpleExecutor | ReuseExecutor | BatchExecutor
     return delegate.query(ms, parameterObject, rowBounds, resultHandler, key, boundSql);
   }
 
